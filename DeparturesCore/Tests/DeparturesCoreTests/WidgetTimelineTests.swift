@@ -33,8 +33,10 @@ import Testing
         #expect(moments([]) == [WidgetMoment(date: now, next: [], updatedText: nil)])
     }
 
-    @Test func isLimitedToSixtyMoments() {
-        #expect(moments((1...150).map { Sample.departure("\($0)", at: now + Double($0) * 60) }).count == 60)
+    @Test func busyStopStillEndsWithAnEmptyMoment() {
+        let result = moments((1...150).map { Sample.departure("\($0)", at: now + Double($0) * 40) })
+        #expect(result.count == 151)
+        #expect(result.last?.next == [])
     }
 
     @Test func showsUpdateTimeOnceTwoHoursOld() {

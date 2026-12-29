@@ -47,6 +47,13 @@ import Testing
         #expect(d.count == items.count)
     }
 
+    @Test func responseWithNoReadableItemsThrows() throws {
+        #expect(throws: (any Error).self) {
+            try TransitousResponses.departures(from: Data(#"{"stopTimes":[{"mode":5},{"mode":6}]}"#.utf8))
+        }
+        #expect(try TransitousResponses.departures(from: Data(#"{"stopTimes":[]}"#.utf8)).isEmpty)
+    }
+
     @Test func nonJSONThrows() {
         #expect(throws: (any Error).self) { try TransitousResponses.departures(from: Data("<html>".utf8)) }
     }

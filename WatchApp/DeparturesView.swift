@@ -44,7 +44,7 @@ struct DeparturesView: View {
         }
         .alert("Couldn't save your stop", isPresented: $saveFailed) {}
         .task(id: scenePhase) {
-            guard scenePhase == .active else { return }
+            guard scenePhase == .active else { return board.didLeaveForeground() }
             await board.runRefreshLoop { try await Task.sleep(for: $0) }
         }
     }

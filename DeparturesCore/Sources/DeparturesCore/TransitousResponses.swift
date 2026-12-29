@@ -75,6 +75,7 @@ private extension TransitMode {
 }
 
 /// Decodes the items it can and skips malformed ones, so one bad item doesn't hide the rest.
+/// Fails if none can be read, because that means the format has changed.
 private struct LossyArray<Element: Decodable>: Decodable {
     let items: [Element]
 
@@ -84,7 +85,12 @@ private struct LossyArray<Element: Decodable>: Decodable {
     }
 
     init(from decoder: any Decoder) throws {
-        items = try decoder.singleValueContainer().decode([Attempt].self).compactMap(\.value)
+        let container = try decoder.singleValueContainer()
+        let attempts = try container.decode([Attempt].self)
+        items = attempts.compactMap(\.value)
+        if items.isEmpty && !attempts.isEmpty {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "No readable items")
+        }
     }
 }
 

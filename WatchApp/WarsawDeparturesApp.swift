@@ -14,7 +14,7 @@ struct WarsawDeparturesApp: App {
         self.service = service
         _board = State(initialValue: DepartureBoard(
             service: service, store: Self.makeStore(), now: { Date() },
-            onSelectionChange: { WidgetCenter.shared.reloadTimelines(ofKind: "NextDepartures") }))
+            reloadWidget: { WidgetCenter.shared.reloadTimelines(ofKind: "NextDepartures") }))
     }
 
     var body: some Scene {

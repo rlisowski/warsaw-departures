@@ -44,8 +44,8 @@ import Testing
         bus = Sample.departure(at: now + 180)
     }
 
-    func board(onSelectionChange: @escaping @MainActor () -> Void = {}) -> DepartureBoard {
-        DepartureBoard(service: service, store: store, now: { [now] in now }, onSelectionChange: onSelectionChange)
+    func board(reloadWidget: @escaping @MainActor () -> Void = {}) -> DepartureBoard {
+        DepartureBoard(service: service, store: store, now: { [now] in now }, reloadWidget: reloadWidget)
     }
 
     @Test func restoresSavedData() throws {
@@ -173,6 +173,40 @@ import Testing
         await loop.value
         #expect(board.problem == nil)
         #expect(service.requested.count == 1)
+    }
+
+    @Test func reactivatingDoesNotInheritAnOldRequest() async throws {
+        try store.saveSelection(Sample.one)
+        let board = board()
+        let first = Task { await board.runRefreshLoop { try await Task.sleep(for: $0) } }
+        await service.waitForRequests(1)
+        first.cancel()
+
+        let second = Task { await board.runRefreshLoop { _ in throw CancellationError() } }
+        await service.waitForRequests(2)
+        service.answer(Sample.one, with: .failure(TransitError.unreachable))
+        await first.value
+        #expect(board.problem == nil)
+        service.answer(Sample.one, with: .success([bus]))
+        await second.value
+        #expect(board.snapshot?.departures == [bus])
+    }
+
+    @Test func leavingTheAppUpdatesTheWidgetOnlyAfterNewData() async throws {
+        try store.saveSelection(Sample.one)
+        var reloads = 0
+        let board = board { reloads += 1 }
+        service.automatic = .failure(TransitError.unreachable)
+        await board.refresh()
+        board.didLeaveForeground()
+        #expect(reloads == 0)
+
+        service.automatic = .success([bus])
+        await board.refresh()
+        #expect(reloads == 0)
+        board.didLeaveForeground()
+        board.didLeaveForeground()
+        #expect(reloads == 1)
     }
 
     @Test func reactivatingUsesNewerWidgetData() async throws {

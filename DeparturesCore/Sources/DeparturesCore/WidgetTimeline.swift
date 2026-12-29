@@ -17,7 +17,6 @@ public struct WidgetMoment: Equatable, Sendable {
 
 public enum WidgetTimeline {
     private static let oldAge: TimeInterval = 2 * 60 * 60
-    private static let limit = 60
 
     public static func moments(snapshot: DepartureSnapshot, now: Date) -> [WidgetMoment] {
         let upcoming = snapshot.departures
@@ -28,7 +27,7 @@ public enum WidgetTimeline {
         if becomesOld > now, let last = dates.max(), becomesOld < last { dates.insert(becomesOld) }
         dates.insert(now)
 
-        return dates.sorted().prefix(limit).map { date in
+        return dates.sorted().map { date in
             WidgetMoment(
                 date: date,
                 next: Array(upcoming.lazy.filter { $0.expected >= date }.prefix(3)),

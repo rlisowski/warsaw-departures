@@ -37,29 +37,15 @@ struct Provider: TimelineProvider {
     }
 
     private func makeTimeline() async -> Timeline<Entry> {
-        let store = try? SharedStore.appGroup()
-        guard let store, let selection = store.loadSelection() else {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        let client = TransitousClient(transport: URLSessionTransport(), appVersion: version)
+        guard let store = try? SharedStore.appGroup(),
+              case let .moments(moments, reload) = await WidgetUpdate.make(service: client, store: store, now: { Date() })
+        else {
             // The app reloads the widget when a stop is chosen.
             return Timeline(entries: [Entry(date: .now, content: .chooseStop)], policy: .never)
         }
-
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-        let client = TransitousClient(transport: URLSessionTransport(), appVersion: version)
-        let fetched = try? await client.departures(for: selection)
-        let now = Date()
-        var snapshot = store.loadSnapshot()
-        if let fetched {
-            let fresh = DepartureSnapshot(selection: selection, departures: fetched, fetchedAt: now)
-            try? store.saveSnapshot(fresh)
-            snapshot = fresh
-        }
-
-        let moments = snapshot.map { WidgetTimeline.moments(snapshot: $0, now: now) } ?? []
-        let entries = moments.isEmpty
-            ? [Entry(date: now, content: .openApp)]
-            : moments.map { Entry(date: $0.date, content: .moment($0)) }
-        let reload = WidgetTimeline.reloadDate(moments: moments, fetchSucceeded: fetched != nil, now: now)
-        return Timeline(entries: entries, policy: .after(reload))
+        return Timeline(entries: moments.map { Entry(date: $0.date, content: .moment($0)) }, policy: .after(reload))
     }
 }
 
