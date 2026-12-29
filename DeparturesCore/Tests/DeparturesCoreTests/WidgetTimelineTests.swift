@@ -45,6 +45,11 @@ import Testing
         #expect(result.map(\.updatedText) == [nil, "Updated 20:55", "Updated 20:55"])
     }
 
+    @Test func updateTimeNamesTheDayAfterMidnight() {
+        let result = moments([Sample.departure(at: now + 4000), Sample.departure("2", at: now + 7200)], age: 7200)
+        #expect(result.map(\.updatedText) == ["Updated 20:54", "Updated Tue 20:54", "Updated Tue 20:54"])
+    }
+
     @Test func reloadTiming() {
         func reload(lastAt minutes: Double, succeeded: Bool = true) -> TimeInterval {
             let last = WidgetMoment(date: now + minutes * 60, next: [], updatedText: nil)

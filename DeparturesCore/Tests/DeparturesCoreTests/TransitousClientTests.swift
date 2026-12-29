@@ -71,6 +71,10 @@ final class StubTransport: HTTPTransport {
         #expect(request.timeoutInterval == 10)
     }
 
+    @Test func slowTransfersAreLimitedInTotal() {
+        #expect(URLSessionTransport.configuration.timeoutIntervalForResource == 10)
+    }
+
     @Test func searchIsBiasedToWarsaw() async throws {
         let data = try fixture("stops")
         let transport = StubTransport { _ in (200, data) }

@@ -39,6 +39,11 @@ import Testing
         #expect(DepartureText.time(warsaw("2026-12-29 23:09:00"), now: Self.now) == "23:09")
     }
 
+    @Test func updateTimeNamesTheDayUnlessToday() {
+        #expect(DepartureText.updated(warsaw("2026-12-29 20:55:00"), now: Self.now) == "Updated 20:55")
+        #expect(DepartureText.updated(warsaw("2026-12-28 20:55:00"), now: Self.now) == "Updated Mon 20:55")
+    }
+
     @Test(arguments: [
         (0, "Updated just now"), (59, "Updated just now"), (60, "Updated 1 min ago"),
         (720, "Updated 12 min ago"), (3599, "Updated 59 min ago"), (10800, "Updated 3 h ago"),

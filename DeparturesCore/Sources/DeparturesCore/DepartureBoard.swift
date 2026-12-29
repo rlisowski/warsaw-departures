@@ -11,7 +11,7 @@ import Observation
     @ObservationIgnored private let store: SharedStore
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let reloadWidget: @MainActor () -> Void
-    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var hasNewDataForWidget = false
     /// Increases when a request is abandoned, so its reply can be recognised and ignored.
     @ObservationIgnored private var generation = 0
@@ -27,6 +27,8 @@ import Observation
         selection = store.loadSelection()
         snapshot = store.loadSnapshot()
     }
+
+    public var isRefreshing: Bool { refreshTask != nil }
 
     public func state(at now: Date) -> BoardState {
         .make(selection: selection, snapshot: snapshot, problem: problem, now: now)

@@ -14,7 +14,8 @@ struct DeparturesView: View {
             TimelineView(BoardSchedule()) { context in
                 BoardContent(
                     state: board.state(at: context.date),
-                    updatedAt: board.snapshot?.fetchedAt,
+                    updatedText: board.snapshot.map { DepartureText.updated($0.fetchedAt, now: context.date) },
+                    isRefreshing: board.isRefreshing,
                     chooseStop: { isChoosingStop = true },
                     retry: { Task { await board.refresh() } }
                 )
@@ -61,7 +62,8 @@ private struct BoardSchedule: TimelineSchedule {
 
 struct BoardContent: View {
     let state: BoardState
-    let updatedAt: Date?
+    let updatedText: String?
+    let isRefreshing: Bool
     let chooseStop: () -> Void
     let retry: () -> Void
 
@@ -91,18 +93,30 @@ struct BoardContent: View {
         case .empty:
             messageList("No departures found")
         case .unreachable:
-            messageList("Can't load departures", action: "Try again", perform: retry)
+            messageList("Can't load departures", action: "Try again", perform: retry, isBusy: isRefreshing)
         case .stopNotFound:
             messageList("This stop is no longer available", action: "Choose stop again", perform: chooseStop, showsFooter: false)
         }
     }
 
     private func messageList(
-        _ message: String, action: String? = nil, perform: @escaping () -> Void = {}, showsFooter: Bool = true
+        _ message: String, action: String? = nil, perform: @escaping () -> Void = {},
+        isBusy: Bool = false, showsFooter: Bool = true
     ) -> some View {
         List {
             Text(message).listRowBackground(Color.clear)
-            if let action { Button(action, action: perform) }
+            if let action {
+                Button(action: perform) {
+                    HStack {
+                        Text(action)
+                        if isBusy {
+                            Spacer()
+                            ProgressView().fixedSize()
+                        }
+                    }
+                }
+                .disabled(isBusy)
+            }
             if showsFooter { footer } else { CreditsView().listRowBackground(Color.clear) }
         }
     }
@@ -112,7 +126,7 @@ struct BoardContent: View {
             Button("Change stop", systemImage: "mappin.and.ellipse", action: chooseStop)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if let updatedAt { Text("Updated \(DepartureText.clock(updatedAt))") }
+                if let updatedText { Text(updatedText) }
                 CreditsView()
             }
         }
@@ -130,7 +144,7 @@ private struct CreditsView: View {
 #if DEBUG
 @MainActor private func board(_ state: BoardState) -> some View {
     NavigationStack {
-        BoardContent(state: state, updatedAt: .now, chooseStop: {}, retry: {})
+        BoardContent(state: state, updatedText: "Updated 22:54", isRefreshing: false, chooseStop: {}, retry: {})
             .navigationTitle("Pl. Zawiszy 03")
     }
 }

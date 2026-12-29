@@ -105,6 +105,18 @@ import Testing
         #expect(board.state(at: now) == .unreachable)
     }
 
+    @Test func reportsWhenItIsRefreshing() async throws {
+        try store.saveSelection(Sample.one)
+        let board = board()
+        #expect(!board.isRefreshing)
+        async let refresh: Void = board.refresh()
+        await service.waitForRequests(1)
+        #expect(board.isRefreshing)
+        service.answer(Sample.one, with: .failure(TransitError.unreachable))
+        await refresh
+        #expect(!board.isRefreshing)
+    }
+
     @Test func oneRefreshAtATime() async throws {
         try store.saveSelection(Sample.one)
         let board = board()

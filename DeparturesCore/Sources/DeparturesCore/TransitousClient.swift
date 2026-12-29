@@ -19,7 +19,14 @@ public protocol HTTPTransport: Sendable {
 }
 
 public struct URLSessionTransport: HTTPTransport {
-    private let session = URLSession(configuration: .ephemeral)
+    static var configuration: URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        // The request's own timeout starts again whenever data arrives. This one covers the whole transfer.
+        configuration.timeoutIntervalForResource = 10
+        return configuration
+    }
+
+    private let session = URLSession(configuration: Self.configuration)
 
     public init() {}
 

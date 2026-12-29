@@ -31,7 +31,7 @@ public enum WidgetTimeline {
             WidgetMoment(
                 date: date,
                 next: Array(upcoming.lazy.filter { $0.expected >= date }.prefix(3)),
-                updatedText: date >= becomesOld ? "Updated \(DepartureText.clock(snapshot.fetchedAt))" : nil
+                updatedText: date >= becomesOld ? DepartureText.updated(snapshot.fetchedAt, now: date) : nil
             )
         }
     }
