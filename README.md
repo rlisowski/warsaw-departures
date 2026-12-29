@@ -3,6 +3,17 @@
 An Apple Watch app that shows upcoming bus and tram departures from one Warsaw
 stop of your choice.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/departures.png" width="180" alt="Departures from Pl. Zawiszy 03: night buses N43 in 4 minutes, N38 in 6 and N32 in 7"><br>Departures</td>
+    <td align="center"><img src="docs/screenshots/search.png" width="180" alt="Searching for Zawiszy finds the stop Pl. Zawiszy in Warszawa"><br>Find a stop</td>
+    <td align="center"><img src="docs/screenshots/platforms.png" width="180" alt="Platforms of Pl. Zawiszy with the lines and destinations served by each"><br>Choose a platform</td>
+    <td align="center"><img src="docs/screenshots/widget.png" width="180" alt="The rectangular widget with three departures and the circular widget with one"><br>Widget preview</td>
+  </tr>
+</table>
+
+The widget preview uses sample data.
+
 This is a non-commercial, open-source project. It is not affiliated with ZTM
 Warszawa or the City of Warsaw.
 
