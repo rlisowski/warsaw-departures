@@ -12,8 +12,10 @@ public enum TransitousResponses {
     }
 
     public static func stops(from data: Data) throws -> [StopSearchResult] {
-        try decoder.decode(LossyArray<StopMatch>.self, from: data).items
-            .filter { $0.id.hasPrefix(warsawPrefix) }
+        // The service can return the same stop several times.
+        var seen = Set<String>()
+        return try decoder.decode(LossyArray<StopMatch>.self, from: data).items
+            .filter { $0.id.hasPrefix(warsawPrefix) && $0.mayHaveBusOrTram && seen.insert($0.id).inserted }
             .map { match in
                 StopSearchResult(
                     id: match.id, name: match.name,
@@ -136,6 +138,13 @@ private struct StopMatch: Decodable {
     let lat: Double
     let lon: Double
     let areas: [Area]?
+    let modes: [String]?
+
+    /// False only when the service says that nothing but other transport, such as the metro, stops here.
+    var mayHaveBusOrTram: Bool {
+        guard let modes, !modes.isEmpty else { return true }
+        return modes.contains { TransitMode(apiValue: $0) != nil }
+    }
 }
 
 private struct MapStop: Decodable {

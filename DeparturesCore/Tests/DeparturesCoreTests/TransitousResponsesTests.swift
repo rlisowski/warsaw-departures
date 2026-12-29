@@ -33,6 +33,23 @@ import Testing
         #expect(s.allSatisfy { $0.id.hasPrefix("pl-Warszawa_") })
     }
 
+    @Test func repeatedSearchResultsAreMerged() throws {
+        let items = try #require(JSONSerialization.jsonObject(with: fixture("stops")) as? [Any])
+        let once = try TransitousResponses.stops(from: fixture("stops"))
+        let s = try TransitousResponses.stops(from: JSONSerialization.data(withJSONObject: items + items))
+        #expect(s == once)
+    }
+
+    @Test func metroOnlyStationsAreNotOffered() throws {
+        func stop(_ id: String, _ modes: String) -> String {
+            #"{"id":"pl-Warszawa_\#(id)","name":"\#(id)","lat":52.2,"lon":21.0\#(modes)}"#
+        }
+        let json = [
+            stop("metro", #","modes":["SUBWAY"]"#), stop("shared", #","modes":["SUBWAY","TRAM","BUS"]"#), stop("unknown", ""),
+        ].joined(separator: ",")
+        #expect(try TransitousResponses.stops(from: Data("[\(json)]".utf8)).map(\.name) == ["shared", "unknown"])
+    }
+
     @Test func platformsMatchNameAndSortByCode() throws {
         let p = try TransitousResponses.platforms(from: fixture("platforms"), named: "Pl. Zawiszy")
         #expect(p.map(\.code) == ["02", "03", "04", "05", "06", "07", "08", "13", "14", "15"])
