@@ -10,6 +10,16 @@ public struct SharedStore: Sendable {
         snapshotFile = directory.appending(path: "snapshot.json")
     }
 
+    public struct AppGroupUnavailable: Error {}
+
+    /// The storage that the app and the widget share.
+    public static func appGroup() throws -> SharedStore {
+        guard let directory = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: "group.io.github.rlisowski.warsawdepartures")
+        else { throw AppGroupUnavailable() }
+        return SharedStore(directory: directory)
+    }
+
     public func loadSelection() -> StopSelection? {
         load(selectionFile)
     }
