@@ -1,6 +1,7 @@
 import DeparturesCore
 import OSLog
 import SwiftUI
+import WidgetKit
 
 @main
 struct WarsawDeparturesApp: App {
@@ -12,7 +13,8 @@ struct WarsawDeparturesApp: App {
         let service = TransitousClient(transport: URLSessionTransport(), appVersion: version)
         self.service = service
         _board = State(initialValue: DepartureBoard(
-            service: service, store: Self.makeStore(), now: { Date() }, onSelectionChange: {}))
+            service: service, store: Self.makeStore(), now: { Date() },
+            onSelectionChange: { WidgetCenter.shared.reloadTimelines(ofKind: "NextDepartures") }))
     }
 
     var body: some Scene {

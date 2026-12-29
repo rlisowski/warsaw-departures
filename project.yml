@@ -23,6 +23,7 @@ targets:
     sources: [WatchApp]
     dependencies:
       - package: DeparturesCore
+      - target: DeparturesWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.rlisowski.warsawdepartures
@@ -37,6 +38,27 @@ targets:
         WKWatchOnly: true
     entitlements:
       path: WatchApp/WarsawDepartures.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.rlisowski.warsawdepartures]
+  DeparturesWidget:
+    type: app-extension
+    platform: watchOS
+    sources: [Widget]
+    dependencies:
+      - package: DeparturesCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.rlisowski.warsawdepartures.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Departures
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/DeparturesWidget.entitlements
       properties:
         com.apple.security.application-groups: [group.io.github.rlisowski.warsawdepartures]
 schemes:
