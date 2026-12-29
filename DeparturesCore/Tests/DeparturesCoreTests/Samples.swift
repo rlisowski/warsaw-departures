@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 @testable import DeparturesCore
 
 /// "2026-12-29 22:54:00", Warsaw winter time unless an offset is given.
@@ -24,4 +25,9 @@ enum Sample {
     static func snapshot(_ departures: [Departure], for selection: StopSelection = one, fetchedAt: Date) -> DepartureSnapshot {
         DepartureSnapshot(selection: selection, departures: departures, fetchedAt: fetchedAt)
     }
+}
+
+final class Counter: Sendable {
+    private let value = Mutex(0)
+    func next() -> Int { value.withLock { defer { $0 += 1 }; return $0 } }
 }

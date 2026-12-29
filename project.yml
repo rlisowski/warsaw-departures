@@ -36,6 +36,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
         WKWatchOnly: true
+        NSLocationWhenInUseUsageDescription: Finds stops near you. Your location isn't saved.
     entitlements:
       path: WatchApp/WarsawDepartures.entitlements
       properties:

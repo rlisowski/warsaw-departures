@@ -27,11 +27,18 @@ Warszawa or the City of Warsaw.
 ## Features
 
 - Every upcoming bus and tram from one platform, or from the whole stop.
+- Find a stop by name, or from the stops nearest to you.
 - Saved departures stay available offline and are labelled with their age.
 - Watch face widget in rectangular, circular and inline sizes.
 
 Times marked "live" are predictions. All other times come from the timetable. No
 live times were seen for Warsaw while this was being developed in December 2026.
+
+## Privacy
+
+Your chosen stop is saved only on the watch and sent to Transitous to load its
+departures. "Nearby stops" uses your location once each time you tap it. Only a
+rounded area is sent to Transitous, and the location isn't saved.
 
 ## Build it yourself
 

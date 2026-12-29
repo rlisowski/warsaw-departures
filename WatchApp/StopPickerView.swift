@@ -21,6 +21,11 @@ struct StopPickerView: View {
     var body: some View {
         NavigationStack {
             List {
+                NavigationLink {
+                    NearbyStopsView(service: service, onSelect: onSelect)
+                } label: {
+                    Label("Nearby stops", systemImage: "location.fill")
+                }
                 TextField("Stop name", text: $search.text)
                 switch phase {
                 case .idle:
@@ -47,7 +52,7 @@ struct StopPickerView: View {
             }
             .navigationTitle("Find stop")
             .navigationDestination(for: StopSearchResult.self) { stop in
-                PlatformPickerView(stop: stop, service: service, onSelect: onSelect)
+                PlatformPickerView(stop: stop, origin: nil, service: service, onSelect: onSelect)
             }
         }
         .task(id: search) { await run() }

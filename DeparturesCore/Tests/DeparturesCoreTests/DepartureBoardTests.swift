@@ -11,6 +11,7 @@ import Testing
     var automatic: Reply?
 
     nonisolated func searchStops(_ query: String) async throws -> [StopSearchResult] { [] }
+    nonisolated func nearbyStops(around coordinate: Coordinate) async throws -> [NearbyStop] { [] }
     nonisolated func platformOptions(for stop: StopSearchResult) async throws -> [PlatformOption] { [] }
 
     func departures(for selection: StopSelection) async throws -> [Departure] {

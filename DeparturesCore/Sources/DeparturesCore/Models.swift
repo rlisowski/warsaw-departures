@@ -26,12 +26,14 @@ public struct Platform: Hashable, Identifiable, Sendable {
     public let code: String
     public let stopName: String
     public let modes: Set<TransitMode>
+    public let coordinate: Coordinate
 
-    public init(id: String, code: String, stopName: String, modes: Set<TransitMode>) {
+    public init(id: String, code: String, stopName: String, modes: Set<TransitMode>, coordinate: Coordinate) {
         self.id = id
         self.code = code
         self.stopName = stopName
         self.modes = modes
+        self.coordinate = coordinate
     }
 }
 

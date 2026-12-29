@@ -26,13 +26,21 @@ public enum TransitousResponses {
     }
 
     public static func platforms(from data: Data, named name: String) throws -> [Platform] {
+        try platforms(from: data)
+            .filter { $0.stopName == name }
+            .sorted { ($0.code, $0.id) < ($1.code, $1.id) }
+    }
+
+    /// Every bus and tram platform, in the order the service sent them.
+    static func platforms(from data: Data) throws -> [Platform] {
         try decoder.decode(LossyArray<MapStop>.self, from: data).items
             .compactMap { stop -> Platform? in
                 let modes = Set((stop.modes ?? []).compactMap(TransitMode.init(apiValue:)))
-                guard stop.name == name, stop.stopId.hasPrefix(warsawPrefix), !modes.isEmpty else { return nil }
-                return Platform(id: stop.stopId, code: stop.stopCode ?? "", stopName: stop.name, modes: modes)
+                guard stop.stopId.hasPrefix(warsawPrefix), !modes.isEmpty else { return nil }
+                return Platform(
+                    id: stop.stopId, code: stop.stopCode ?? "", stopName: stop.name, modes: modes,
+                    coordinate: Coordinate(latitude: stop.lat, longitude: stop.lon))
             }
-            .sorted { ($0.code, $0.id) < ($1.code, $1.id) }
     }
 
     private static func departure(from item: StopTime) -> Departure? {
@@ -151,5 +159,7 @@ private struct MapStop: Decodable {
     let stopId: String
     let stopCode: String?
     let name: String
+    let lat: Double
+    let lon: Double
     let modes: [String]?
 }

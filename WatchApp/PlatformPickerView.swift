@@ -3,6 +3,8 @@ import SwiftUI
 
 struct PlatformPickerView: View {
     let stop: StopSearchResult
+    /// Where the user is, if they searched nearby. Platforms are then sorted by distance.
+    let origin: Coordinate?
     let service: any TransitService
     let onSelect: (StopSelection) -> Void
 
@@ -33,7 +35,9 @@ struct PlatformPickerView: View {
                                 stopID: option.id, stopName: stop.name,
                                 platformCode: option.platform.code, scope: .platform))
                         } label: {
-                            PlatformLabel(option: option)
+                            PlatformLabel(
+                                option: option,
+                                distance: origin?.distance(to: option.platform.coordinate))
                         }
                     }
                 } else {
@@ -45,7 +49,8 @@ struct PlatformPickerView: View {
         .task(id: attempt) {
             phase = .loading
             do {
-                phase = .loaded(try await service.platformOptions(for: stop))
+                let options = try await service.platformOptions(for: stop)
+                phase = .loaded(origin.map(options.sortedByDistance) ?? options)
             } catch {
                 if !Task.isCancelled { phase = .failed }
             }
@@ -55,12 +60,17 @@ struct PlatformPickerView: View {
 
 private struct PlatformLabel: View {
     let option: PlatformOption
+    let distance: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(option.platform.code).font(.headline)
                 Text(modes).font(.footnote).foregroundStyle(.secondary)
+                if let distance {
+                    Spacer()
+                    Text(DistanceText.make(distance)).font(.footnote).foregroundStyle(.secondary)
+                }
             }
             ForEach(option.directions, id: \.self) { Text($0).font(.footnote) }
         }

@@ -2,6 +2,8 @@ import Foundation
 
 public protocol TransitService: Sendable {
     func searchStops(_ query: String) async throws -> [StopSearchResult]
+    /// At most ten stops, nearest first.
+    func nearbyStops(around coordinate: Coordinate) async throws -> [NearbyStop]
     func platformOptions(for stop: StopSearchResult) async throws -> [PlatformOption]
     /// Sorted by `effectiveTime`.
     func departures(for selection: StopSelection) async throws -> [Departure]
@@ -56,6 +58,33 @@ public struct TransitousClient: TransitService {
             "v1/geocode", ["text": text, "type": "STOP", "place": "52.23,21.01", "placeBias": "5"],
             decode: TransitousResponses.stops
         )
+    }
+
+    public func nearbyStops(around coordinate: Coordinate) async throws -> [NearbyStop] {
+        for radius in [500.0, 1500] {
+            // The extra 100 m makes up for searching around a rounded position.
+            let box = coordinate.rounded.box(metres: radius + 100)
+            let platforms = try await get("v1/map/stops", [
+                "min": Self.coordinate(box.min.latitude, box.min.longitude),
+                "max": Self.coordinate(box.max.latitude, box.max.longitude),
+            ], decode: TransitousResponses.platforms(from:))
+
+            var names = Set<String>()
+            let stops = platforms
+                .map { (platform: $0, distance: coordinate.distance(to: $0.coordinate)) }
+                .filter { $0.distance <= radius }
+                .sorted { $0.distance < $1.distance }
+                .filter { names.insert($0.platform.stopName).inserted }
+                .prefix(10)
+                .map { nearest in
+                    NearbyStop(stop: StopSearchResult(
+                        id: nearest.platform.id, name: nearest.platform.stopName, town: nil,
+                        latitude: nearest.platform.coordinate.latitude, longitude: nearest.platform.coordinate.longitude
+                    ), distance: nearest.distance)
+                }
+            if !stops.isEmpty { return stops }
+        }
+        return []
     }
 
     public func platformOptions(for stop: StopSearchResult) async throws -> [PlatformOption] {
