@@ -92,7 +92,10 @@ struct NearbyMapView: View {
 
     private func open(_ pin: Pin?) {
         switch pin {
-        case .stop(let nearby): request = Request(stop: nearby)
+        case .stop(let nearby):
+            // Clears the previous stop's platforms at once. The new attempt also reloads a stop that is tapped again.
+            phase = .loading
+            request = Request(stop: nearby, attempt: request.attempt + 1)
         case .platform(let option): card = option
         case nil: break
         }
@@ -135,7 +138,7 @@ struct NearbyMapView: View {
     }
 
     private func showStops() {
-        request = Request()
+        request.stop = nil
         withAnimation { camera = Self.camera(stops: stops, origin: origin) }
     }
 
