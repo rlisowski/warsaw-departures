@@ -8,6 +8,7 @@ stop of your choice.
     <td align="center"><img src="docs/screenshots/departures.png" width="180" alt="Departures from Pl. Zawiszy 03: night buses N43 in 4 minutes, N38 in 6 and N32 in 7"><br>Departures</td>
     <td align="center"><img src="docs/screenshots/search.png" width="180" alt="The Nearby stops button, and a search for Zawiszy that finds the stop Pl. Zawiszy in Warszawa"><br>Find a stop</td>
     <td align="center"><img src="docs/screenshots/platforms.png" width="180" alt="Platforms of Pl. Zawiszy with the lines and destinations served by each"><br>Choose a platform</td>
+    <td align="center"><img src="docs/screenshots/map.png" width="180" alt="A map of Pl. Zawiszy with its numbered platforms on both sides of the street"><br>Platforms on the map</td>
     <td align="center"><img src="docs/screenshots/widget.png" width="180" alt="The rectangular widget with three departures and the circular widget with one"><br>Widget preview</td>
   </tr>
 </table>
@@ -28,6 +29,8 @@ Warszawa or the City of Warsaw.
 
 - Every upcoming bus and tram from one platform, or from the whole stop.
 - Find a stop by name, or from the stops nearest to you.
+- See nearby stops and their platforms on a map, and choose the right side of the
+  street.
 - Saved departures stay available offline and are labelled with their age.
 - Watch face widget in rectangular, circular and inline sizes.
 
@@ -37,8 +40,9 @@ live times were seen for Warsaw while this was being developed in December 2026.
 ## Privacy
 
 Your chosen stop is saved only on the watch and sent to Transitous to load its
-departures. "Nearby stops" uses your location once each time you tap it. Only a
-rounded area is sent to Transitous, and the location isn't saved.
+departures. "Nearby stops" uses your location once each time you tap it, and its
+map uses it while the map is open. Only a rounded area is sent to Transitous, and
+the location isn't saved. Apple receives the area you view, to draw the map.
 
 ## Build it yourself
 
