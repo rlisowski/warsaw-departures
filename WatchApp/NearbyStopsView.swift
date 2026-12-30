@@ -42,6 +42,17 @@ struct NearbyStopsView: View {
             }
         }
         .navigationTitle("Nearby")
+        .toolbar {
+            if case .loaded(let stops, let origin) = phase, !stops.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        NearbyMapView(stops: stops, origin: origin, service: service, onSelect: onSelect)
+                    } label: {
+                        Label("Show map", systemImage: "map")
+                    }
+                }
+            }
+        }
         .task(id: attempt) { await load() }
     }
 
@@ -55,7 +66,7 @@ struct NearbyStopsView: View {
     }
 
     private func load() async {
-        // Coming back from a stop's platforms keeps the list.
+        // Coming back from a stop's platforms or the map keeps the list.
         if case .loaded(let stops, _) = phase, !stops.isEmpty { return }
         phase = .locating
         do {

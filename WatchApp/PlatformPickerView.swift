@@ -66,7 +66,7 @@ private struct PlatformLabel: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(option.platform.code).font(.headline)
-                Text(modes).font(.footnote).foregroundStyle(.secondary)
+                Text(option.modeNames).font(.footnote).foregroundStyle(.secondary)
                 if let distance {
                     Spacer()
                     Text(DistanceText.make(distance)).font(.footnote).foregroundStyle(.secondary)
@@ -76,10 +76,13 @@ private struct PlatformLabel: View {
         }
         .accessibilityElement(children: .combine)
     }
+}
 
-    private var modes: String {
+extension PlatformOption {
+    /// "Bus", "Tram" or "Bus, Tram".
+    var modeNames: String {
         [(TransitMode.bus, "Bus"), (.tram, "Tram")]
-            .filter { option.platform.modes.contains($0.0) }
+            .filter { platform.modes.contains($0.0) }
             .map(\.1)
             .joined(separator: ", ")
     }
